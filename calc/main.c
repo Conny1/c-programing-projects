@@ -3,26 +3,129 @@
 #include <string.h>
 #include <ctype.h>
 
-typedef enum type
+enum
 {
-    NUMBER,
-    PLUS,
-    MINUS,
-    STAR,
-    SLASH,
-    LPAREN,
-    RPAREN,
-    IDENT,
-    EQUALS,
-    END
-} type;
-typedef struct token
-{
-    enum type;
-    char *value;
-} token;
+    TOK_NUMBER,
+    TOK_PLUS,
+    TOK_MINUS,
+    TOK_STAR,
+    TOK_SLASH,
+    TOK_LPAREN,
+    TOK_RPAREN,
+    TOK_NAME,
+    TOK_EQUALS,
+    TOK_END
+};
 
-void tokenizer(char *input)
+typedef struct Token
+{
+    int type;     // math operators
+    double value; // used when its a number
+    char name;
+} Token;
+
+typedef struct Node
+{
+    Token *val;
+    struct Node *left;
+    struct Node *right;
+} Node;
+
+Node *dfscalculate(Node *tree)
+{
+    if (!tree)
+        return NULL;
+    dfscalculate(tree->left);
+    Node *last = tree;
+   
+
+    dfscalculate(tree->right);
+    return tree;
+}
+
+Node *dfsLastNode(Node *tree, Node **last)
+{
+    if (!tree)
+        return NULL;
+
+    dfsLastNode(tree->left, last);
+    *last = tree;
+    return dfsLastNode(tree->right, last);
+}
+
+Node *parse_factor(Token *token)
+{
+
+    if (token == NULL)
+    {
+        return NULL;
+    }
+
+    Node *n = malloc(sizeof(Node));
+    if (n == NULL)
+    {
+        printf("error assigning memory");
+        return NULL;
+    }
+
+    n->val = token;
+    n->left = NULL;
+    n->right = NULL;
+
+    return n;
+}
+Node *parse_term(Token *token, Token *leftToken, Token *rightToken)
+{
+    Node *n = malloc(sizeof(Node));
+    if (n == NULL)
+    {
+        printf("error assigning memory");
+        return NULL;
+    }
+
+    n->val = token;
+
+    n->left = parse_factor(leftToken);
+    n->right = parse_factor(rightToken);
+    return n;
+}
+Node *parse_expression(Token *tokens, size_t *count)
+{
+    Node *tree = NULL;
+
+    for (size_t i = 0; i <= *count; i++)
+    {
+        if (tokens[i].type != TOK_NUMBER)
+        {
+            if (tree == NULL)
+            {
+
+                tree = parse_term(&tokens[i], &tokens[i - 1], NULL);
+            }
+            else
+            {
+                // loop to the last Node and attache the new Node.
+
+                Node *prevNode = NULL;
+                dfsLastNode(tree, &prevNode);
+
+                if (i == *count - 2) // i never reaches the last value only the last operator.So we use -2 intstead of 1
+                {
+                    prevNode->right = parse_term(&tokens[i], &tokens[i - 1], &tokens[i + 1]);
+                }
+                else
+                {
+
+                    prevNode->right = parse_term(&tokens[i], &tokens[i - 1], NULL);
+                }
+            }
+        }
+    }
+    // update the last value in the token whc is a leaf node
+
+    return tree;
+}
+void tokenizer(Token *tokens, size_t *count, char *input)
 {
 
     char *p = input;
@@ -38,25 +141,67 @@ void tokenizer(char *input)
         {
             char *endPtr;
             double value = strtod(p, &endPtr);
-            printf("Number: %g\n", value);
             p = endPtr;
+            tokens[*count].value = value;
+            tokens[*count].type = TOK_NUMBER;
+            tokens[*count].name = '\0';
+            (*count)++;
+            // printf("Number: %g\n", value);
+
             continue;
         }
         if (isalpha((unsigned char)*p))
         {
-            printf("Letter:   %c\n", *p);
+            // printf("Letter:   %c\n", *p);
+            tokens[*count].type = TOK_NAME;
+            tokens[*count].name = *p;
+            (*count)++;
+
             p++;
             continue;
         }
 
-        printf("Operator: %c\n", *p);
+        // printf("Operator: %c\n", *p);
+        if (*p == '+')
+        {
+            tokens[*count].type = TOK_PLUS;
+            tokens[*count].name = *p;
+        }
+        else if (*p == '-')
+        {
+            tokens[*count].type = TOK_MINUS;
+            tokens[*count].name = *p;
+        }
+        else if (*p == '*')
+        {
+            tokens[*count].type = TOK_STAR;
+            tokens[*count].name = *p;
+        }
+        else if (*p == '/')
+        {
+            tokens[*count].type = TOK_SLASH;
+            tokens[*count].name = *p;
+        }
+        else if (*p == '(')
+        {
+            tokens[*count].type = TOK_LPAREN;
+            tokens[*count].name = *p;
+        }
+        else if (*p == ')')
+        {
+            tokens[*count].type = TOK_RPAREN;
+            tokens[*count].name = *p;
+        }
+        (*count) += 1;
         p++;
     }
 }
 
 int main()
 {
-
+    Token tokens[257];
+    size_t count = 0;
+    Node *Tree = NULL;
     char *input = NULL;
     size_t bufferSize = 0;
     printf("Claculater\n eg input( > 2 +3 *4) >> ");
@@ -65,8 +210,12 @@ int main()
     {
         input[strcspn(input, "\n")];
         printf("Your input > %s", input);
-        tokenizer(input);
+        tokenizer(tokens, &count, input);
     }
+    // Loop thou the tokens
+    Tree = parse_expression(tokens, &count);
+    // update the  last value in the array Token
+    dfscalculate(Tree);
     free(input);
 
     return 0;
