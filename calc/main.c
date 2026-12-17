@@ -31,16 +31,33 @@ typedef struct Node
     struct Node *right;
 } Node;
 
-Node *dfscalculate(Node *tree)
+double dfscalculate(Node *tree)
 {
-    if (!tree)
-        return NULL;
-    dfscalculate(tree->left);
-    Node *last = tree;
-   
+    if (!tree || !tree->left)
+        return tree->val->value;
+    double leftVal = dfscalculate(tree->left);
+    // printf("running %lf \n", tree->right->val->value );
 
-    dfscalculate(tree->right);
-    return tree;
+    double righttVal = dfscalculate(tree->right);
+
+    switch (tree->val->name)
+    {
+    case '+':
+        double total = leftVal + righttVal;
+        return total;
+    case '-':
+        total = leftVal - righttVal;
+        return total;
+    case '*':
+        total = leftVal * righttVal;
+        return total;
+    case '/':
+        total = leftVal / righttVal;
+        return total;
+
+    default:
+        return 0;
+    }
 }
 
 Node *dfsLastNode(Node *tree, Node **last)
@@ -100,7 +117,15 @@ Node *parse_expression(Token *tokens, size_t *count)
             if (tree == NULL)
             {
 
-                tree = parse_term(&tokens[i], &tokens[i - 1], NULL);
+                if (i == *count - 2) // i never reaches the last value only the last operator.So we use -2 intstead of 1
+                {
+                    tree = parse_term(&tokens[i], &tokens[i - 1], &tokens[i + 1]);
+                }
+                else
+                {
+
+                    tree = parse_term(&tokens[i], &tokens[i - 1], NULL);
+                }
             }
             else
             {
@@ -215,7 +240,8 @@ int main()
     // Loop thou the tokens
     Tree = parse_expression(tokens, &count);
     // update the  last value in the array Token
-    dfscalculate(Tree);
+    double total = dfscalculate(Tree);
+    printf("Total:> %.2lf\n", total);
     free(input);
 
     return 0;
