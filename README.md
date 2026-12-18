@@ -14,7 +14,7 @@ Each project lives in its own folder and builds on skills from the one before it
 
 | Project | What it is | What it practices |
 |---|---|---|
-| `calc` | A calculator that parses expressions with brackets, operator precedence and variables. | Tokenizing, recursive parsing, expression trees, freeing a tree safely |
+| `calc` | A calculator that parses expressions with brackets, operator precedence and variables into a tree, then evaluates it. | Tokenizing, recursive parsing, expression trees, freeing a tree safely |
 
 More projects will be added to this repo as I build them.
 
