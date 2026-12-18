@@ -10,11 +10,12 @@ Each project lives in its own folder and builds on skills from the one before it
 |---|---|---|
 | [`kv-storage`](./kv-storage) | A persistent key-value store with `set`, `get`, `del` and `list`. Data survives between runs. | Hash tables with chaining, resizing, multi-file programs, headers, Makefiles, binary file I/O |
 
-### In progress
-
 | Project | What it is | What it practices |
 |---|---|---|
 | `calc` | A calculator that parses expressions with brackets, operator precedence and variables into a tree, then evaluates it. | Tokenizing, recursive parsing, expression trees, freeing a tree safely |
+
+### In progress
+
 
 More projects will be added to this repo as I build them.
 
